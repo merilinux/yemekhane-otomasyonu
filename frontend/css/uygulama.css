@@ -1,0 +1,161 @@
+/* =====================================================================
+   Yemekhane Otomasyonu · uygulama.css
+   temel.css'teki değişkenleri kullanır. Mobil önce yazılmıştır:
+   varsayılan kurallar ~400 px telefon içindir, geniş ekran için
+   en alttaki media query'ler sütun sayısını artırır.
+   ===================================================================== */
+
+/* ---------- Üst bant ve gezinme ---------- */
+.ust { background: var(--ana); color: #fff; }
+.ust-ic {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0.5rem; padding-block: 0.75rem;
+}
+.logo { color: #fff; text-decoration: none; font-weight: 700; font-size: 1.15rem; }
+.logo span { color: var(--vurgu); margin-left: 0.15rem; }
+.logo:hover { color: #fff; }
+.cikis { display: flex; align-items: center; gap: 0.5rem; font-size: var(--boyut-kucuk); }
+.kim { opacity: 0.9; }
+
+.gezinme {
+  display: flex; gap: 0.25rem; overflow-x: auto;       /* telefonda yana kaydırılabilir menü */
+  padding-bottom: 0.5rem; scrollbar-width: thin;
+}
+.gezinme a {
+  flex: 0 0 auto; color: #fff; text-decoration: none; font-weight: 600;
+  padding: 0.55rem 0.8rem; border-radius: var(--kose); min-height: 44px;
+  display: flex; align-items: center;
+}
+.gezinme a:hover { background: rgba(255,255,255,0.12); color: #fff; }
+.gezinme a[aria-current="page"] { background: var(--yuzey); color: var(--ana); }
+
+.dugme-cizgi {
+  background: transparent; color: inherit; border: 1px solid currentColor;
+  border-radius: var(--kose); padding: 0.4rem 0.8rem; cursor: pointer; font-weight: 600;
+  min-height: 36px;
+}
+
+/* ---------- Genel düzen ---------- */
+.icerik { padding-block: 1.25rem 3rem; }
+.icerik > h1 { margin-top: 0.25rem; }
+.kart {
+  background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--kose);
+  padding: 1rem; margin-bottom: 1rem;
+}
+.dar { max-width: 520px; }
+.ortala { text-align: center; }
+.soluk { color: var(--metin-soluk); }
+.kucuk { font-size: var(--boyut-kucuk); }
+.sag { text-align: right; }
+.genis { width: 100%; }
+.bildirim { margin-bottom: 1rem; background: var(--yuzey); }
+.baslik-satir { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
+
+/* ---------- Formlar ---------- */
+.form { display: grid; gap: 0.9rem; }
+.giris-kart { max-width: 420px; margin: 2rem auto; }
+.filtre {
+  display: grid; gap: 0.75rem; align-items: end;
+  background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--kose);
+  padding: 1rem; margin-bottom: 1rem;
+}
+.satir-form { display: grid; gap: 0.75rem; }
+.form-izgara { display: grid; gap: 0.9rem; }
+fieldset { border: 1px solid var(--cizgi); border-radius: var(--kose); padding: 0.75rem; margin: 0; }
+legend { font-weight: 700; padding-inline: 0.25rem; }
+.puan-sec { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.puan-sec label { display: flex; align-items: center; gap: 0.35rem; font-weight: 600;
+  border: 1px solid var(--cizgi); border-radius: var(--kose); padding: 0.5rem 0.9rem; min-height: 44px; }
+.puan-sec input { width: auto; }
+.yemek-sec { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
+.secim { display: flex; align-items: center; gap: 0.5rem; font-weight: 400; padding-block: 0.3rem; }
+.secim input { width: 20px; height: 20px; flex: none; }
+
+/* ---------- Günün menüsü ---------- */
+.menu-ust { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+.menu-ust h2 { margin-bottom: 0.25rem; }
+.toplam-kalori { text-align: right; margin: 0; line-height: 1.2; }
+.toplam-kalori strong { font-size: 1.6rem; color: var(--ana); }
+.yemek-listesi { list-style: none; padding: 0; margin: 1rem 0; border-top: 1px dashed var(--cizgi); }
+.yemek-listesi li {
+  display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.75rem;
+  padding-block: 0.7rem; border-bottom: 1px dashed var(--cizgi);
+}
+.kategori { grid-column: 1 / -1; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--metin-soluk); }
+.yemek-ad { font-weight: 600; }
+.kalori { color: var(--metin-soluk); font-size: var(--boyut-kucuk); white-space: nowrap; }
+.alerjen { grid-column: 1 / -1; font-size: var(--boyut-kucuk); color: #8a5a00; }
+.fiyatlar { font-size: var(--boyut-kucuk); }
+
+.rozet { display: inline-block; font-size: 0.75rem; font-weight: 700; border-radius: 999px; padding: 0.1rem 0.5rem; margin: 0; }
+.rozet-yesil { background: var(--basari-zemin); color: var(--basari); }
+
+/* ---------- Haftalık menü ---------- */
+.gun h2 { margin-top: 1.5rem; padding-bottom: 0.35rem; border-bottom: 2px solid var(--vurgu); display: inline-block; }
+.ogun-kartlari { display: grid; gap: 0.75rem; }
+.ogun-kart { display: flex; flex-direction: column; margin: 0; }
+.ogun-kart header { display: flex; justify-content: space-between; align-items: baseline; }
+.ogun-kart h3 { margin: 0; }
+.ogun-kart .fiyat { font-weight: 700; color: var(--ana); }
+.ogun-kart .yemekler { margin: 0.5rem 0; flex: 1; }
+.ogun-kart .bos-yer strong { color: #8a5a00; }
+.ogun-kart form { margin: 0; }
+
+/* ---------- Tablolar ---------- */
+.tablo { width: 100%; border-collapse: collapse; background: var(--yuzey); font-size: var(--boyut-kucuk); }
+.tablo th, .tablo td { padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--cizgi); text-align: left; vertical-align: middle; }
+.tablo th { background: var(--zemin); white-space: nowrap; }
+.tablo td.sag, .tablo th.sag { text-align: right; }
+.tablo form { margin: 0; }
+.arti { color: var(--basari); font-weight: 600; white-space: nowrap; }
+.eksi { color: var(--hata); white-space: nowrap; }
+
+.durum { font-weight: 700; font-size: 0.8rem; border-radius: 999px; padding: 0.15rem 0.55rem; white-space: nowrap; }
+.durum-aktif { background: #FFF4D6; color: #8a5a00; }
+.durum-kullanildi { background: var(--basari-zemin); color: var(--basari); }
+.durum-iptal { background: var(--zemin); color: var(--metin-soluk); }
+
+.doluluk { display: block; height: 6px; width: 100%; min-width: 80px; border-radius: 3px; margin-bottom: 0.25rem;
+  background: linear-gradient(to right, var(--ana) var(--oran), var(--cizgi) var(--oran)); }
+.yildiz { color: var(--vurgu); letter-spacing: 0.1em; white-space: nowrap; }
+
+/* ---------- Bakiye ---------- */
+.bakiye-ust { display: grid; gap: 1rem; }
+.bakiye-kart { text-align: center; }
+.bakiye-kart p { margin: 0; }
+.bakiye-tutar { font-size: 2.2rem; font-weight: 700; color: var(--ana); }
+
+/* ---------- Geniş ekran ---------- */
+@media (min-width: 640px) {
+  .filtre { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .form-izgara { grid-template-columns: repeat(3, 1fr); }
+  .satir-form { grid-template-columns: 1fr auto; align-items: end; }
+  .bakiye-ust { grid-template-columns: 1fr 2fr; align-items: stretch; }
+  .ogun-kartlari { grid-template-columns: repeat(3, 1fr); }
+  .yemek-sec { grid-template-columns: repeat(2, 1fr); }
+  .kart { padding: 1.25rem 1.5rem; }
+}
+@media (min-width: 900px) {
+  .yemek-sec { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ---------- Telefonda tablo -> kart ----------
+   Dar ekranda her tablo satırı ayrı bir kart olur; hücre başlığı
+   data-label özelliğinden ::before ile yazılır. */
+@media (max-width: 639px) {
+  .tablo-kart thead { display: none; }
+  .tablo-kart, .tablo-kart tbody, .tablo-kart tr, .tablo-kart td { display: block; width: 100%; }
+  .tablo-kart { background: transparent; }
+  .tablo-kart tr {
+    background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: var(--kose);
+    margin-bottom: 0.75rem; padding: 0.25rem 0.75rem;
+  }
+  .tablo-kart td {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    text-align: right; padding: 0.5rem 0;
+  }
+  .tablo-kart td:last-child { border-bottom: 0; }
+  .tablo-kart td::before { content: attr(data-label); font-weight: 600; color: var(--metin-soluk); text-align: left; }
+  .tablo-kart td.sag { text-align: right; }
+  .tablo-kart .doluluk { display: none; }
+}
