@@ -2,8 +2,10 @@
 # Container içinde 8000 portunu dinler; dış dünyaya frontend (Apache proxy) üzerinden açılır.
 FROM php:8.3-apache
 
-# MySQL'e PDO ile bağlanmak için sürücü
-RUN docker-php-ext-install pdo_mysql
+# MySQL'e PDO ile bağlanmak için sürücü, Redis için phpredis eklentisi
+RUN docker-php-ext-install pdo_mysql \
+ && pecl install redis \
+ && docker-php-ext-enable redis
 
 # Apache'yi 8000 portunda dinlet, belge kökünü public/ yap ve
 # dosya olarak bulunmayan her isteği ön denetleyiciye (index.php) gönder

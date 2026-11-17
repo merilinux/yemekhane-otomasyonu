@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Core\MenuOnbellek;
+
 /**
  * Menü sorguları. Okumalar replikadan yapılır; hazır view'lar (v_menu_detay,
  * v_menu_doluluk) kullanılır.
@@ -22,18 +24,23 @@ final class MenuRepository extends Depo
     /**
      * Bir yemekhanenin belirli gün ve öğündeki menüsü.
      * Dönen dizi: menü bilgisi + yemekler + toplam kalori (yoksa null).
+     * Sonuç Redis'te önbelleklenir (Aşama 3).
      */
     public function menuDetay(int $yemekhaneId, string $tarih, int $ogunId): ?array
     {
-        $yemekler = $this->satirlar(
-            'SELECT menu_id, tarih, yemekhane, ogun, rezervasyon_son, ogrenci_fiyati, personel_fiyati,
-                    yemek_id, yemek, kategori, kalori, vejetaryen, alerjenler, alerjen_idler
-               FROM v_menu_detay
-              WHERE yemekhane_id = ? AND tarih = ? AND ogun_id = ?
-              ORDER BY kategori_sira, yemek',
-            [$yemekhaneId, $tarih, $ogunId]
+        // Önce Redis'e bakılır; yoksa veritabanından (replika) okunup önbelleğe yazılır
+        return MenuOnbellek::getir(
+            MenuOnbellek::anahtar($yemekhaneId, $tarih, $ogunId),
+            $tarih,
+            fn () => $this->menuOlustur($this->satirlar(
+                'SELECT menu_id, tarih, yemekhane, ogun, rezervasyon_son, ogrenci_fiyati, personel_fiyati,
+                        yemek_id, yemek, kategori, kalori, vejetaryen, alerjenler, alerjen_idler
+                   FROM v_menu_detay
+                  WHERE yemekhane_id = ? AND tarih = ? AND ogun_id = ?
+                  ORDER BY kategori_sira, yemek',
+                [$yemekhaneId, $tarih, $ogunId]
+            ))
         );
-        return $this->menuOlustur($yemekler);
     }
 
     /** View satırlarını tek bir menü yapısına dönüştürür; toplam kaloriyi hesaplar. */

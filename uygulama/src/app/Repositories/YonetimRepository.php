@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Core\IsHatasi;
+use App\Core\MenuOnbellek;
 use App\Core\Oturum;
 use PDOException;
 use Throwable;
@@ -95,6 +96,8 @@ final class YonetimRepository extends Depo
             throw $h;
         }
         Oturum::yazmaYapildi();
+        // Menü değişti: Redis'teki eski kopya silinir, bir sonraki istek yeni menüyü veritabanından okur
+        MenuOnbellek::sil(MenuOnbellek::anahtar((int)$kayit['yemekhane_id'], $kayit['tarih'], (int)$kayit['ogun_id']));
         return ['id' => (int)$kayit['id'], 'yemekhane_id' => (int)$kayit['yemekhane_id'],
                 'tarih' => $kayit['tarih'], 'ogun_id' => (int)$kayit['ogun_id']];
     }
