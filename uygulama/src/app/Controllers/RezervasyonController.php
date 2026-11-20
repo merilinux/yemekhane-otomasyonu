@@ -13,7 +13,9 @@ final class RezervasyonController extends Controller
     {
         $geri = '/haftalik?yemekhane=' . $this->postInt('yemekhane');
         try {
-            $sonuc = (new RezervasyonRepository())->yap($this->kullanici()['id'], $this->postInt('menu_id'));
+            $sonuc = (new RezervasyonRepository())->yap(
+                $this->kullanici()['id'], $this->postInt('menu_id'), $this->postMetin('porsiyon') ?: 'tam'
+            );
         } catch (IsHatasi $h) {
             Gorunum::yonlendir($geri, $h->getMessage(), 'hata');   // yordamın mesajı olduğu gibi
         }

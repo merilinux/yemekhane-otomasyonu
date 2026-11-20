@@ -9,13 +9,14 @@ $durumAdi = ['aktif' => 'Aktif', 'kullanildi' => 'Kullanıldı', 'iptal' => 'İp
 <?php else: ?>
   <div class="tablo-kaydir">
     <table class="tablo tablo-kart">
-      <thead><tr><th>Tarih</th><th>Yemekhane</th><th>Öğün</th><th>Ücret</th><th>Durum</th><th>İşlem</th></tr></thead>
+      <thead><tr><th>Tarih</th><th>Yemekhane</th><th>Öğün</th><th>Porsiyon</th><th>Ücret</th><th>Durum</th><th>İşlem</th></tr></thead>
       <tbody>
       <?php foreach ($rezervasyonlar as $r): ?>
         <tr>
           <td data-label="Tarih"><?= e(tarihTr($r['tarih'])) ?></td>
           <td data-label="Yemekhane"><?= e($r['yemekhane']) ?></td>
           <td data-label="Öğün"><?= e($r['ogun']) ?></td>
+          <td data-label="Porsiyon"><?= $r['porsiyon'] === 'yarim' ? 'Yarım' : 'Tam' ?></td>
           <td data-label="Ücret"><?= tl($r['ucret']) ?></td>
           <td data-label="Durum"><span class="durum durum-<?= e($r['durum']) ?>"><?= e($durumAdi[$r['durum']]) ?></span></td>
           <td data-label="İşlem">

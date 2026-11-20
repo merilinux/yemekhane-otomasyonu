@@ -12,6 +12,12 @@ namespace App\Core;
  */
 final class MenuOnbellek
 {
+    /**
+     * Önbellekteki menü yapısının sürümü. Aşama 4'te yapıya yarım porsiyon fiyatı eklendi (sürüm 2).
+     * Sürümü tutmayan (eski yapıdaki) kayıt bulunursa silinir ve yeniden üretilir.
+     */
+    public const SURUM = 2;
+
     public static function anahtar(int $yemekhaneId, string $tarih, int $ogunId): string
     {
         return "menu:{$yemekhaneId}:{$tarih}:{$ogunId}";
@@ -23,8 +29,13 @@ final class MenuOnbellek
         $redis = RedisBaglanti::al();
         $json = $redis->get($anahtar);
         if ($json !== false) {
-            error_log("[onbellek] REDIS        {$anahtar}");
-            return json_decode($json, true);
+            $menu = json_decode($json, true);
+            if (($menu['surum'] ?? 1) === self::SURUM) {
+                error_log("[onbellek] REDIS        {$anahtar}");
+                return $menu;
+            }
+            $redis->del($anahtar);
+            error_log("[onbellek] ESKI_YAPI    {$anahtar} silindi");
         }
 
         error_log("[onbellek] VERITABANI   {$anahtar}");

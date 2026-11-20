@@ -33,11 +33,14 @@ final class MenuRepository extends Depo
             MenuOnbellek::anahtar($yemekhaneId, $tarih, $ogunId),
             $tarih,
             fn () => $this->menuOlustur($this->satirlar(
-                'SELECT menu_id, tarih, yemekhane, ogun, rezervasyon_son, ogrenci_fiyati, personel_fiyati,
-                        yemek_id, yemek, kategori, kalori, vejetaryen, alerjenler, alerjen_idler
-                   FROM v_menu_detay
-                  WHERE yemekhane_id = ? AND tarih = ? AND ogun_id = ?
-                  ORDER BY kategori_sira, yemek',
+                'SELECT d.menu_id, d.tarih, d.yemekhane, d.ogun, d.rezervasyon_son, d.ogrenci_fiyati, d.personel_fiyati,
+                        ROUND(d.ogrenci_fiyati * o.yarim_porsiyon_orani, 2)  AS yarim_ogrenci_fiyati,
+                        ROUND(d.personel_fiyati * o.yarim_porsiyon_orani, 2) AS yarim_personel_fiyati,
+                        d.yemek_id, d.yemek, d.kategori, d.kalori, d.vejetaryen, d.alerjenler, d.alerjen_idler
+                   FROM v_menu_detay d
+                   JOIN ogunler o ON o.id = d.ogun_id
+                  WHERE d.yemekhane_id = ? AND d.tarih = ? AND d.ogun_id = ?
+                  ORDER BY d.kategori_sira, d.yemek',
                 [$yemekhaneId, $tarih, $ogunId]
             ))
         );
@@ -51,6 +54,7 @@ final class MenuRepository extends Depo
         }
         $ilk = $yemekler[0];
         return [
+            'surum'           => MenuOnbellek::SURUM,
             'menu_id'         => (int)$ilk['menu_id'],
             'tarih'           => $ilk['tarih'],
             'yemekhane'       => $ilk['yemekhane'],
@@ -58,9 +62,29 @@ final class MenuRepository extends Depo
             'rezervasyon_son' => $ilk['rezervasyon_son'],
             'ogrenci_fiyati'  => $ilk['ogrenci_fiyati'],
             'personel_fiyati' => $ilk['personel_fiyati'],
+            'yarim_ogrenci_fiyati'  => $ilk['yarim_ogrenci_fiyati'],   // null: bu öğünde yarım porsiyon yok
+            'yarim_personel_fiyati' => $ilk['yarim_personel_fiyati'],
             'toplam_kalori'   => array_sum(array_map(fn ($y) => (int)$y['kalori'], $yemekler)),
             'yemekler'        => $yemekler,
         ];
+    }
+
+    /**
+     * Kullanıcının seçtiği alerjenleri içeren yemekleri işaretler (Aşama 4).
+     * Menü önbellekten herkes için aynı gelir; uyarı kullanıcıya göre burada eklenir.
+     */
+    public function alerjenUyarisiEkle(?array $menu, array $kullaniciAlerjenIdleri): ?array
+    {
+        if ($menu === null) {
+            return null;
+        }
+        $menu['uyari_sayisi'] = 0;
+        foreach ($menu['yemekler'] as &$y) {
+            $yemekAlerjenleri = $y['alerjen_idler'] ? array_map('intval', explode(',', $y['alerjen_idler'])) : [];
+            $y['uyari'] = array_intersect($yemekAlerjenleri, $kullaniciAlerjenIdleri) !== [];
+            $menu['uyari_sayisi'] += (int)$y['uyari'];
+        }
+        return $menu;
     }
 
     /**
@@ -72,6 +96,11 @@ final class MenuRepository extends Depo
         $satirlar = $this->satirlar(
             'SELECT d.menu_id, d.tarih, d.ogun_id, d.ogun, d.kapasite, d.bos_yer, d.rezervasyon_son,
                     IF(:rol = "ogrenci", m.ogrenci_fiyati, m.personel_fiyati) AS fiyat,
+                    ROUND(IF(:rol2 = "ogrenci", m.ogrenci_fiyati, m.personel_fiyati) * o.yarim_porsiyon_orani, 2) AS yarim_fiyat,
+                    EXISTS (SELECT 1 FROM menu_yemekleri my
+                              JOIN yemek_alerjenleri ya    ON ya.yemek_id = my.yemek_id
+                              JOIN kullanici_alerjenleri ka ON ka.alerjen_id = ya.alerjen_id
+                             WHERE my.menu_id = d.menu_id AND ka.kullanici_id = :kullanici2) AS alerjen_uyarisi,
                     (NOW() >= d.rezervasyon_son) AS suresi_doldu,
                     r.durum AS rezervasyon_durumu,
                     (SELECT GROUP_CONCAT(md.yemek ORDER BY md.kategori_sira, md.yemek SEPARATOR ", ")
@@ -84,7 +113,7 @@ final class MenuRepository extends Depo
               WHERE d.yemekhane_id = :yemekhane
                 AND d.tarih BETWEEN CURDATE() AND CURDATE() + INTERVAL 6 DAY
               ORDER BY d.tarih, o.sira',
-            ['rol' => $rol, 'kullanici' => $kullaniciId, 'yemekhane' => $yemekhaneId]
+            ['rol' => $rol, 'rol2' => $rol, 'kullanici' => $kullaniciId, 'kullanici2' => $kullaniciId, 'yemekhane' => $yemekhaneId]
         );
 
         // Günlere göre grupla: ['2026-11-18' => [öğün satırları...], ...]

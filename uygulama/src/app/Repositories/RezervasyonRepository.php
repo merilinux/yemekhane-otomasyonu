@@ -6,9 +6,10 @@ namespace App\Repositories;
 final class RezervasyonRepository extends Depo
 {
     /** Para hareketi içerir: stored procedure kaynakta çağrılır. */
-    public function yap(int $kullaniciId, int $menuId): array
+    public function yap(int $kullaniciId, int $menuId, string $porsiyon): array
     {
-        return $this->yordamCagir('sp_rezervasyon_yap', [$kullaniciId, $menuId]);
+        // Porsiyonun geçerliliği ve kahvaltıda yarım porsiyon olmaması yordamda kontrol edilir
+        return $this->yordamCagir('sp_rezervasyon_yap', [$kullaniciId, $menuId, $porsiyon]);
     }
 
     public function iptal(int $kullaniciId, int $rezervasyonId): array
@@ -20,7 +21,7 @@ final class RezervasyonRepository extends Depo
     public function kullanicininRezervasyonlari(int $kullaniciId): array
     {
         return $this->satirlar(
-            'SELECT r.id, r.durum, r.ucret, r.olusturma, r.kullanma_zamani, r.iptal_zamani,
+            'SELECT r.id, r.durum, r.porsiyon, r.ucret, r.olusturma, r.kullanma_zamani, r.iptal_zamani,
                     m.id AS menu_id, m.tarih, o.ad AS ogun, y.ad AS yemekhane,
                     TIMESTAMP(m.tarih, o.son_saat) AS son_saat,
                     (r.durum = "aktif" AND NOW() < TIMESTAMP(m.tarih, o.son_saat)) AS iptal_edilebilir,
