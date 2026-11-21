@@ -29,6 +29,7 @@ use App\Controllers\RezervasyonController;
 use App\Controllers\BakiyeController;
 use App\Controllers\DegerlendirmeController;
 use App\Controllers\YonetimController;
+use App\Controllers\ProfilController;
 
 Oturum::baslat();
 
@@ -53,6 +54,9 @@ $router->ekle('POST', '/bakiye/yukle',           [BakiyeController::class, 'yukl
 $router->ekle('GET',  '/degerlendirme',          [DegerlendirmeController::class, 'liste'],  'uye');
 $router->ekle('GET',  '/degerlendirme/form',     [DegerlendirmeController::class, 'form'],   'uye');
 $router->ekle('POST', '/degerlendirme',          [DegerlendirmeController::class, 'kaydet'], 'uye');
+
+$router->ekle('GET',  '/profil',                 [ProfilController::class, 'goster'],        'uye');
+$router->ekle('POST', '/profil',                 [ProfilController::class, 'kaydet'],        'uye');
 
 $router->ekle('GET',  '/yonetim',                [YonetimController::class, 'panel'],        'yonetici');
 $router->ekle('GET',  '/yonetim/menu',           [YonetimController::class, 'menuForm'],     'yonetici');

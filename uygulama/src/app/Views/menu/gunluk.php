@@ -36,21 +36,28 @@
       </div>
       <p class="toplam-kalori"><strong><?= (int)$menu['toplam_kalori'] ?></strong> kcal<br><span class="soluk">toplam</span></p>
     </div>
+    <?php if ($menu['uyari_sayisi'] > 0): ?>
+      <p class="bildirim bildirim-uyari" role="alert">⚠ Bu menüde profilinizde seçtiğiniz alerjenleri içeren <?= (int)$menu['uyari_sayisi'] ?> yemek var.</p>
+    <?php endif; ?>
     <ul class="yemek-listesi">
       <?php foreach ($menu['yemekler'] as $y): ?>
-        <li>
+        <li<?= $y['uyari'] ? ' class="uyarili"' : '' ?>>
           <span class="kategori"><?= e($y['kategori']) ?></span>
           <span class="yemek-ad"><?= e($y['yemek']) ?>
             <?php if ($y['vejetaryen']): ?><span class="rozet rozet-yesil" title="Vejetaryen">V</span><?php endif; ?>
           </span>
           <span class="kalori"><?= (int)$y['kalori'] ?> kcal</span>
           <?php if ($y['alerjenler']): ?>
-            <span class="alerjen">Alerjen: <?= e($y['alerjenler']) ?></span>
+            <span class="alerjen"><?= $y['uyari'] ? '⚠ Alerjeniniz · ' : '' ?>Alerjen: <?= e($y['alerjenler']) ?></span>
           <?php endif; ?>
         </li>
       <?php endforeach; ?>
     </ul>
-    <p class="fiyatlar">Öğrenci: <strong><?= tl($menu['ogrenci_fiyati']) ?></strong> · Personel: <strong><?= tl($menu['personel_fiyati']) ?></strong></p>
+    <p class="fiyatlar">Öğrenci: <strong><?= tl($menu['ogrenci_fiyati']) ?></strong> · Personel: <strong><?= tl($menu['personel_fiyati']) ?></strong>
+      <?php if ($menu['yarim_ogrenci_fiyati'] !== null): ?>
+        <br>Yarım porsiyon: öğrenci <strong><?= tl($menu['yarim_ogrenci_fiyati']) ?></strong> · personel <strong><?= tl($menu['yarim_personel_fiyati']) ?></strong>
+      <?php endif; ?>
+    </p>
     <p><a class="dugme" href="/haftalik?yemekhane=<?= $secim['yemekhane'] ?>">Rezervasyon yap</a></p>
   </section>
 <?php endif; ?>

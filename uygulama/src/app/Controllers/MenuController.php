@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Gorunum;
 use App\Core\Oturum;
+use App\Repositories\KullaniciRepository;
 use App\Repositories\MenuRepository;
 
 final class MenuController extends Controller
@@ -26,7 +27,10 @@ final class MenuController extends Controller
             'yemekhaneler' => $depo->yemekhaneler(),
             'ogunler'      => $depo->ogunler(),
             'secim'        => ['yemekhane' => $yemekhaneId, 'ogun' => $ogunId, 'tarih' => $tarih],
-            'menu'         => $depo->menuDetay($yemekhaneId, $tarih, $ogunId),
+            'menu'         => $depo->alerjenUyarisiEkle(
+                $depo->menuDetay($yemekhaneId, $tarih, $ogunId),
+                (new KullaniciRepository())->alerjenIdleri($this->kullanici()['id'])
+            ),
         ]);
     }
 

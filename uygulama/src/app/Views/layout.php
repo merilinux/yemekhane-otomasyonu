@@ -7,6 +7,7 @@ $menuOgeleri = [
     '/rezervasyonlarim' => 'Rezervasyonlarım',
     '/bakiye'           => 'Bakiye',
     '/degerlendirme'    => 'Değerlendir',
+    '/profil'           => 'Profil',
 ];
 $rolAdi = ['ogrenci' => 'Öğrenci', 'personel' => 'Personel', 'yonetici' => 'Yönetici'];
 if (($kullanici['rol'] ?? '') === 'yonetici') {
