@@ -6,6 +6,9 @@
 --
 -- Çalışan sistemde KAYNAKTA çalıştırılır; replikaya replikasyonla geçer:
 --   docker compose exec -T mysql-primary mysql -uroot -pyemekhane_kok yemekhane < db/init/04_degisiklik.sql
+-- Windows PowerShell 5.1'de "<" yoktur ve Get-Content | ile aktarmak Türkçe karakterleri
+-- bozar (çıkış kodlaması UTF-8 değildir). Dosyayı bayt olarak aktarmak için cmd kullanın:
+--   cmd /c "docker compose exec -T mysql-primary mysql -uroot -pyemekhane_kok yemekhane < db\init\04_degisiklik.sql"
 -- Sıfırdan kurulumda db/init içinde 01 ve 02'den sonra otomatik çalışır.
 -- Mevcut veriyi silmez ya da değiştirmez; iki kez çalıştırılırsa da hata vermez.
 -- =====================================================================
@@ -19,10 +22,11 @@ USE yemekhane;
 -- ---------------------------------------------------------------------
 SET @var := (SELECT COUNT(*) FROM information_schema.COLUMNS
               WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'ogunler' AND COLUMN_NAME = 'yarim_porsiyon_orani');
-SET @sql := IF(@var = 0,
-  'ALTER TABLE ogunler ADD COLUMN yarim_porsiyon_orani DECIMAL(3,2) NULL
-     COMMENT ''yarım porsiyon ücreti / tam ücret; NULL ise yarım porsiyon yok''',
-  'DO 0');
+-- Sütun varsa MODIFY ile tanımı yeniden yazılır; böylece dosya tekrar çalıştırıldığında
+-- da sütun bu tanıma (açıklama dahil) getirilir.
+SET @sql := CONCAT('ALTER TABLE ogunler ', IF(@var = 0, 'ADD', 'MODIFY'),
+  ' COLUMN yarim_porsiyon_orani DECIMAL(3,2) NULL',
+  ' COMMENT ''yarım porsiyon ücreti / tam ücret; NULL ise yarım porsiyon yok''');
 PREPARE komut FROM @sql; EXECUTE komut; DEALLOCATE PREPARE komut;
 
 UPDATE ogunler SET yarim_porsiyon_orani = 0.60 WHERE id IN (2, 3);   -- Öğle, Akşam
